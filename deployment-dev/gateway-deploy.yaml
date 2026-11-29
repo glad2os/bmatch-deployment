@@ -48,8 +48,6 @@ spec:
             secretKeyRef:
               name: postgres-secrets
               key: POSTGRES_USER
-        - name: SPRING_CLOUD_CONSUL_HOST
-          value: consul.default.svc.cluster.local
         - name: DB_HOST
           value: postgres-service.default.svc.cluster.local
         - name: REDIS_PORT
@@ -61,5 +59,3 @@ spec:
             secretKeyRef:
               name: jwt-token-secret
               key: JWT_TOKEN
-        command: ["/bin/sh", "-c"]
-        args: ["sh /app/wait-for-postgres.sh consul-service.default.svc.cluster.local:8500 && java -jar /app/app.jar"]

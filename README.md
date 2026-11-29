@@ -17,7 +17,6 @@ docker compose up --build
 - Frontend: http://localhost:5173
 - API: http://localhost:8002
 - RabbitMQ UI: http://localhost:15672 (учётные данные из `.env`)
-- Consul UI: http://localhost:8500
 - Lobby / game sockets: http://localhost:8004 / http://localhost:8005
 
 Проверка состояния: `docker compose ps`. Остановка: `docker compose down`.

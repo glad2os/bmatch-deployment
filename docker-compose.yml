@@ -35,19 +35,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
-  consul:
-    image: hashicorp/consul:1.22
-    user: consul
-    environment:
-      CONSUL_DISABLE_PERM_MGMT: "true"
-    command: ["agent", "-dev", "-client=0.0.0.0", "-config-dir=/consul/config"]
-    ports: ["127.0.0.1:8500:8500"]
-    volumes: ["./compose/consul:/consul/config:ro"]
-    healthcheck:
-      test: ["CMD", "consul", "members"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
   gateway:
     restart: unless-stopped
     # Temurin 17 Alpine is published for amd64; Docker Desktop emulates it on ARM.
@@ -62,13 +49,10 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       JWT_TOKEN: ${JWT_TOKEN:?Set JWT_TOKEN in .env}
-      SPRING_CLOUD_CONSUL_HOST: consul
-      SPRING_CLOUD_CONSUL_DISCOVERY_PREFER_IP_ADDRESS: "true"
     ports: ["127.0.0.1:8002:8002"]
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
-      consul: {condition: service_healthy}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8002/actuator/health"]
       interval: 5s
@@ -79,8 +63,9 @@ services:
     restart: unless-stopped
     build: ../bmatch-gameserver
     environment:
-      CONSUL_HOST: consul
-      CONSUL_PORT: "8500"
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: bmatch
@@ -92,7 +77,6 @@ services:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
-      consul: {condition: service_healthy}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:8005/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 5s
