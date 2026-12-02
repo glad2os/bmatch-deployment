@@ -46,10 +46,12 @@ spec:
             secretKeyRef:
               name: jwt-token-secret
               key: JWT_TOKEN
-        - name: CONSUL_HOST
-          value: consul.default.svc.cluster.local
-        - name: CONSUL_PORT
-          value: "8500"
+        - name: POSTGRES_HOST
+          value: postgres-service.default.svc.cluster.local
+        - name: REDIS_HOST
+          value: redis-service.default.svc.cluster.local
+        - name: RABBITMQ_HOST
+          value: rabbitmq-service.default.svc.cluster.local
         - name: IS_PROD
           value: 'true'
 ---

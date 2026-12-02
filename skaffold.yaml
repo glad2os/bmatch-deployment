@@ -54,10 +54,6 @@ portForward:
     port: 5432
     localPort: 5432
   - resourceType: service
-    resourceName: consul
-    port: 8500
-    localPort: 8500
-  - resourceType: service
     resourceName: bmatch-gateway-service
     port: 8002
     localPort: 8002
