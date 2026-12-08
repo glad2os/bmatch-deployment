@@ -85,8 +85,24 @@ spec:
               secretKeyRef:
                 name: postgres-secrets
                 key: POSTGRES_USER
+          - name: POSTGRES_DB
+            value: bmatch
         ports:
         - containerPort: 5432
+          name: postgres
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: 1000m, memory: 1Gi}
+        readinessProbe:
+          exec:
+            command: [pg_isready, -U, $(POSTGRES_USER), -d, bmatch]
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          exec:
+            command: [pg_isready, -U, $(POSTGRES_USER), -d, bmatch]
+          initialDelaySeconds: 30
+          periodSeconds: 20
       volumes:
         - name: init-db-script
           configMap:

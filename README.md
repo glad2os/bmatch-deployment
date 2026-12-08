@@ -44,6 +44,12 @@ Node их можно запустить в образе стека: `docker comp
 `docker compose run --rm analytics list`, затем `docker compose run --rm analytics <game_uuid>`
 (`--save` сохраняет результат, `--apply` ещё и меняет MMR). Подробности — в его README.
 
+## Kubernetes (development)
+
+`deployment-dev/` содержит пробы и `resources` для всех сервисов, а также ежедневный `pg_dump`
+в `postgres-backup.yaml` (PVC `postgres-backups`, хранение 7 дней). Восстановление:
+`gunzip -c <файл>.sql.gz | psql -h postgres-service -U "$POSTGRES_USER" bmatch`.
+
 ## Production
 
 `deployment-production/` повторяет dev-манифесты с отличиями для прода: `IS_PROD=true`, CORS только
