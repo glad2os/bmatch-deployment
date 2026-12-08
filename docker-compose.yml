@@ -93,10 +93,29 @@ services:
     depends_on:
       gateway: {condition: service_healthy}
       gameserver: {condition: service_healthy}
-  # Manual tool, not started by "up": docker compose run --rm analytics <game_uuid> [--save | --apply]
+  # Rates finished games automatically (game.completed -> analysis -> MMR -> cache reset).
+  analytics-worker:
+    restart: unless-stopped
+    build: ../bmatch-analytics
+    command: ["src/worker.js"]
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: bmatch
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+  # Manual tool: docker compose run --rm analytics src/cli.js <game_uuid> [--save | --apply]
   analytics:
     build: ../bmatch-analytics
     profiles: ["tools"]
+    command: ["src/cli.js"]
     environment:
       PGHOST: postgres
       PGUSER: ${POSTGRES_USER}

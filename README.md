@@ -39,9 +39,10 @@ node scripts/smoke.js
 Юнит-тесты gameserver: `npm test` (Node 22+, в образах и `.nvmrc` — Node 24). Без локального
 Node их можно запустить в образе стека: `docker compose run --rm --no-deps gameserver node --test`.
 
-Аналитика партий (Memory, Accuracy, Speed, Streaks, Consistency и предложение по MMR) — отдельный
-сервис `../bmatch-analytics`, запускается вручную и в `up` не стартует:
-`docker compose run --rm analytics list`, затем `docker compose run --rm analytics <game_uuid>`
+Аналитика партий (Memory, Accuracy, Speed, Streaks, Consistency и MMR) — сервис
+`../bmatch-analytics`. Воркер `analytics-worker` запускается вместе со стеком, слушает
+`game.completed`, сохраняет анализ, меняет MMR и сбрасывает кэш профиля. Ручной разбор:
+`docker compose run --rm analytics src/cli.js list`, затем `... src/cli.js <game_uuid>`
 (`--save` сохраняет результат, `--apply` ещё и меняет MMR). Подробности — в его README.
 
 ## Kubernetes (development)
