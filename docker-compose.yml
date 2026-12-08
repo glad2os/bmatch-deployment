@@ -64,8 +64,9 @@ services:
       test: ["CMD", "curl", "-fsS", "http://localhost:9102/actuator/health"]
       interval: 5s
       timeout: 3s
-      retries: 30
-      start_period: 30s
+      retries: 60
+      # The gateway image is amd64; Docker Desktop emulates it on ARM and the first start is slow.
+      start_period: 120s
   gameserver:
     restart: unless-stopped
     build: ../bmatch-gameserver
