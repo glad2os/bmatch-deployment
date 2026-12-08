@@ -21,10 +21,10 @@ docker compose up --build
 
 Проверка состояния: `docker compose ps`. Остановка: `docker compose down`.
 
-Схема БД: `compose/postgres/init-db.sql` (копия для gateway: `../bmatch-gateway/sql.sql`).
-Init-скрипты выполняются только на пустом томе. После изменения схемы пересоздайте
-локальные данные: `docker compose down -v`, затем `docker compose up --build`.
-**Команда с `-v` удаляет локальные данные PostgreSQL.**
+Схему БД применяет gateway через Flyway при старте (`../bmatch-gateway/src/main/resources/db/migration`).
+Init-скриптов у Postgres больше нет, поэтому пустой том не нужен для обновления схемы.
+Сбросить локальные данные целиком: `docker compose down -v`, затем `docker compose up --build`
+(**`-v` удаляет данные PostgreSQL**).
 
 Smoke-тест (Node 22+, из `bmatch-gameserver`, при запущенном стеке):
 
