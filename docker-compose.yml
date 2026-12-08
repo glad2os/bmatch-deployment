@@ -48,6 +48,12 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       JWT_TOKEN: ${JWT_TOKEN:?Set JWT_TOKEN in .env}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@bubblematch.io}
+      SPRING_MAIL_HOST: ${MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${MAIL_USER:-}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     ports: ["127.0.0.1:8002:8002"]
     depends_on:
       postgres: {condition: service_healthy}
