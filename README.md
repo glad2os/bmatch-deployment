@@ -86,8 +86,8 @@ skaffold run --profile prod
 переменные репозитория GitHub для сборки фронтенда (`VITE_API_URL`, `VITE_WS_GAME_URL`,
 `VITE_WS_LOBBY_URL`) и секреты `DOCKER_USERNAME`/`DOCKER_TOKEN` для CI.
 
-Метрики для Prometheus: gateway — `http://localhost:8002/actuator/prometheus`, gameserver —
-`http://localhost:8005/metrics`. Логи обоих сервисов — JSON в stdout.
+Метрики для Prometheus: gateway — `http://localhost:9102/actuator/prometheus`, gameserver —
+`http://localhost:9100/metrics` (эти порты не публикуются в Compose и ingress). Логи обоих сервисов — JSON в stdout.
 
 Проверка уязвимостей: `trivy fs --scanners vuln,secret,misconfig ..` из `bmatch-deployment`
 и `trivy image` для собранных образов (`docker compose images`).

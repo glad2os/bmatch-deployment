@@ -21,6 +21,7 @@ spec:
         ports:
         - containerPort: 8005
         - containerPort: 8004
+        - containerPort: 9100
         env:
         - name: POSTGRES_USER
           valueFrom:
