@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bmatch-gateway-service
+spec:
+  selector:
+    app: bmatch-gateway
+  ports:
+    - protocol: TCP
+      port: 8002
+      targetPort: 8002
+      name: web
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bmatch-gateway-deployment
+  labels:
+    app: bmatch-gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bmatch-gateway
+  template:
+    metadata:
+      labels:
+        app: bmatch-gateway
+    spec:
+      containers:
+      - name: bmatch-gateway
+        image: glad2os/bmatch-gateway
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8002
+        env:
+        - name: IS_PROD
+          value: "true"
+        - name: DB_SCHEME
+          value: bmatch
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secrets
+              key: POSTGRES_PASSWORD
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secrets
+              key: POSTGRES_USER
+        - name: DB_HOST
+          value: postgres-service.default.svc.cluster.local
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_HOST
+          value: redis-service.default.svc.cluster.local
+        - name: JWT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: jwt-token-secret
+              key: JWT_TOKEN
+        - name: BMATCH_CORS_ORIGINS
+          value: https://bubblematch.io
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+        readinessProbe:
+          httpGet: {path: /actuator/health, port: 8002}
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /actuator/health, port: 8002}
+          initialDelaySeconds: 30
+          periodSeconds: 20

@@ -44,6 +44,21 @@ Node их можно запустить в образе стека: `docker comp
 `docker compose run --rm analytics list`, затем `docker compose run --rm analytics <game_uuid>`
 (`--save` сохраняет результат, `--apply` ещё и меняет MMR). Подробности — в его README.
 
+## Production
+
+`deployment-production/` повторяет dev-манифесты с отличиями для прода: `IS_PROD=true`, CORS только
+на `bubblematch.io`, ingress с TLS (cert-manager, issuer `letsencrypt-prod`), пробы и лимиты ресурсов,
+несколько реплик gateway/gameserver/frontend (gameserver масштабируется за счёт Redis-лока).
+
+```sh
+cp deployment-production/secrets.example.yaml deployment-production/secrets.yaml  # заполнить
+skaffold run --profile prod
+```
+
+Нужны: DNS-записи `bubblematch.io`, `api.`, `ws.`, `lobby.`; ingress-контроллер nginx и cert-manager;
+переменные репозитория GitHub для сборки фронтенда (`VITE_API_URL`, `VITE_WS_GAME_URL`,
+`VITE_WS_LOBBY_URL`) и секреты `DOCKER_USERNAME`/`DOCKER_TOKEN` для CI.
+
 Проверка уязвимостей: `trivy fs --scanners vuln,secret,misconfig ..` из `bmatch-deployment`
 и `trivy image` для собранных образов (`docker compose images`).
 

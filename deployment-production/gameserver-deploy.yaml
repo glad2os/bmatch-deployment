@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gameserver-deployment
+  labels:
+    app: gameserver
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gameserver
+  template:
+    metadata:
+      labels:
+        app: gameserver
+    spec:
+      containers:
+      - name: gameserver
+        image: glad2os/bmatch-gameserver
+        imagePullPolicy: Always
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8005
+        - containerPort: 8004
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secrets
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secrets
+              key: POSTGRES_PASSWORD
+                # - name: POSTGRES_DB
+                #  value: postgres-service.default.svc.cluster.local
+        - name: RABBITMQ_USER
+          value: bmatch
+        - name: RABBITMQ_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: rabbitmq-secrets
+              key: RABBITMQ_DEFAULT_PASS
+        - name: JWT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: jwt-token-secret
+              key: JWT_TOKEN
+        - name: POSTGRES_HOST
+          value: postgres-service.default.svc.cluster.local
+        - name: REDIS_HOST
+          value: redis-service.default.svc.cluster.local
+        - name: RABBITMQ_HOST
+          value: rabbitmq-service.default.svc.cluster.local
+        - name: CORS_ORIGINS
+          value: https://bubblematch.io
+        - name: IS_PROD
+          value: 'true'
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: 1000m, memory: 512Mi}
+        readinessProbe:
+          httpGet: {path: /health, port: 8005}
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /health, port: 8005}
+          initialDelaySeconds: 30
+          periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gameserver-service
+spec:
+  selector:
+    app: gameserver
+  ports:
+    - name: ws1
+      protocol: TCP
+      port: 8005
+      targetPort: 8005
+    - name: ws2
+      protocol: TCP
+      port: 8004
+      targetPort: 8004
+  type: ClusterIP
