@@ -1,0 +1,49 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bmatch
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    # Socket.IO handshakes are stateful on the pod that accepted them. Cookie affinity keeps one
+    # browser on one replica; the Redis adapter then broadcasts rooms across all replicas.
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "bmatch_ingress"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "86400"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    # WebSocket upgrades for the socket servers.
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [bubblematch.io, api.bubblematch.io, ws.bubblematch.io, lobby.bubblematch.io]
+      secretName: bubblematch-tls
+  rules:
+    - host: bubblematch.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: svelte-app-service, port: {number: 5173}}
+    - host: api.bubblematch.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: bmatch-gateway-service, port: {number: 8002}}
+    - host: ws.bubblematch.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: gameserver-service, port: {number: 8005}}
+    - host: lobby.bubblematch.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: gameserver-service, port: {number: 8004}}

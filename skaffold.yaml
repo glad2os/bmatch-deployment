@@ -5,11 +5,11 @@ metadata:
 build:
   artifacts:
     - image: glad2os/bmatch-gameserver
-      context: bmatch-gameserver
+      context: ../bmatch-gameserver
     - image: glad2os/bmatch-gateway
-      context: bmatch-gateway
+      context: ../bmatch-gateway
     - image: glad2os/bmatch-frontend
-      context: bmatch-frontend
+      context: ../bmatch-frontend
 deploy:
   kubectl:
     manifests:
@@ -19,14 +19,14 @@ profiles:
     build:
       artifacts:
         - image: glad2os/bmatch-gameserver
-          context: bmatch-gameserver
+          context: ../bmatch-gameserver
           docker:
             dockerfile: Dockerfile
         - image: glad2os/bmatch-gateway
-          context: bmatch-gateway
+          context: ../bmatch-gateway
           jib: {}
         - image: glad2os/bmatch-frontend
-          context: bmatch-frontend
+          context: ../bmatch-frontend
           docker:
             dockerfile: Dockerfile
     deploy:
@@ -39,11 +39,16 @@ profiles:
         gitCommit: {}
       artifacts:
         - image: glad2os/bmatch-gameserver
-          context: bmatch-gameserver
+          context: ../bmatch-gameserver
         - image: glad2os/bmatch-gateway
-          context: bmatch-gateway
+          context: ../bmatch-gateway
         - image: glad2os/bmatch-frontend
-          context: bmatch-frontend
+          context: ../bmatch-frontend
+          docker:
+            buildArgs:
+              VITE_API_URL: https://api.bubblematch.io
+              VITE_WS_GAME_URL: wss://ws.bubblematch.io
+              VITE_WS_LOBBY_URL: wss://lobby.bubblematch.io
     deploy:
       kubectl:
         manifests:

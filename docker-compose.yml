@@ -8,7 +8,6 @@ services:
     ports: ["127.0.0.1:5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./compose/postgres:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d bmatch"]
       interval: 5s
@@ -49,16 +48,25 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       JWT_TOKEN: ${JWT_TOKEN:?Set JWT_TOKEN in .env}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@bubblematch.io}
+      SPRING_MAIL_HOST: ${MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${MAIL_USER:-}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     ports: ["127.0.0.1:8002:8002"]
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8002/actuator/health"]
-      interval: 5s
-      timeout: 3s
+      test: ["CMD", "curl", "-fsS", "http://localhost:9102/actuator/health"]
+      interval: 10s
+      timeout: 15s
       retries: 30
-      start_period: 30s
+      # The gateway image is amd64; Docker Desktop emulates it on ARM and the first start is slow.
+      start_period: 120s
   gameserver:
     restart: unless-stopped
     build: ../bmatch-gameserver
@@ -72,6 +80,7 @@ services:
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       JWT_TOKEN: ${JWT_TOKEN}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports: ["127.0.0.1:8004:8004", "127.0.0.1:8005:8005"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -94,10 +103,36 @@ services:
     depends_on:
       gateway: {condition: service_healthy}
       gameserver: {condition: service_healthy}
-  # Manual tool, not started by "up": docker compose run --rm analytics <game_uuid> [--save | --apply]
+  # Rates finished games automatically (game.completed -> analysis -> MMR -> cache reset).
+  analytics-worker:
+    restart: unless-stopped
+    build: ../bmatch-analytics
+    command: ["src/worker.js"]
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: bmatch
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      WORKER_HEALTH_PORT: "9101"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:9101/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+  # Manual tool: docker compose run --rm analytics src/cli.js <game_uuid> [--save | --apply]
   analytics:
     build: ../bmatch-analytics
     profiles: ["tools"]
+    command: ["src/cli.js"]
     environment:
       PGHOST: postgres
       PGUSER: ${POSTGRES_USER}

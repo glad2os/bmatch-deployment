@@ -7,3 +7,4 @@ gradle
 
 .env
 deployment-dev/secrets.yaml
+deployment-production/secrets.yaml
