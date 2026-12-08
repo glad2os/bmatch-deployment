@@ -64,6 +64,10 @@ skaffold dev --profile dev
 `deployment-production/` повторяет dev-манифесты с отличиями для прода: `IS_PROD=true`, CORS только
 на `bubblematch.io`, ingress с TLS (cert-manager, issuer `letsencrypt-prod`), пробы и лимиты ресурсов,
 несколько реплик gateway/gameserver/frontend (gameserver масштабируется за счёт Redis-лока).
+Ingress использует cookie-affinity: handshake Socket.IO должен попасть на тот же под, который
+ответил на polling-запросы, а рассылку комнат между репликами уже обеспечивает Redis-adapter.
+Клиент подключается сразу по `websocket` (`transports: ['websocket']`), поэтому sticky нужен прежде
+всего для первичного handshake и старых клиентов.
 
 ```sh
 cp deployment-production/secrets.example.yaml deployment-production/secrets.yaml  # заполнить

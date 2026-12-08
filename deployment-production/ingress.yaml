@@ -4,6 +4,12 @@ metadata:
   name: bmatch
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    # Socket.IO handshakes are stateful on the pod that accepted them. Cookie affinity keeps one
+    # browser on one replica; the Redis adapter then broadcasts rooms across all replicas.
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "bmatch_ingress"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "86400"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     # WebSocket upgrades for the socket servers.
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
