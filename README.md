@@ -59,6 +59,14 @@ cp deployment-dev/secrets.example.yaml deployment-dev/secrets.yaml
 skaffold dev --profile dev
 ```
 
+## Утёкшие секреты
+
+`deployment-dev/secrets.yaml` больше не отслеживается, но остаётся в истории git (коммиты
+`2623406`, `fdc1278`, `78c760c`). Историю мы не переписываем. Значения `POSTGRES_PASSWORD`,
+`JWT_TOKEN` и `RABBITMQ_DEFAULT_PASS` из этих коммитов считаются скомпрометированными: их нужно
+сменить на всех стендах, где они использовались, и не переиспользовать. `JWT_TOKEN` меняется
+одновременно в gateway и gameserver — иначе игры перестанут авторизовывать сокеты.
+
 ## Production
 
 `deployment-production/` повторяет dev-манифесты с отличиями для прода: `IS_PROD=true`, CORS только
