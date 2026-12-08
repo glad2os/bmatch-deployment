@@ -48,6 +48,8 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       JWT_TOKEN: ${JWT_TOKEN:?Set JWT_TOKEN in .env}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
       MAIL_FROM: ${MAIL_FROM:-no-reply@bubblematch.io}
       SPRING_MAIL_HOST: ${MAIL_HOST:-}
