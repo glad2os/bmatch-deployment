@@ -44,6 +44,17 @@ Node их можно запустить в образе стека: `docker comp
 `docker compose run --rm analytics list`, затем `docker compose run --rm analytics <game_uuid>`
 (`--save` сохраняет результат, `--apply` ещё и меняет MMR). Подробности — в его README.
 
+Kubernetes (`deployment-dev/`, Skaffold): перед первым запуском создайте `deployment-dev/secrets.yaml`
+из примера и замените значения — файл не отслеживается git:
+
+```sh
+cp deployment-dev/secrets.example.yaml deployment-dev/secrets.yaml
+```
+
+```sh
+skaffold dev --profile dev
+```
+
 Проверка уязвимостей: `trivy fs --scanners vuln,secret,misconfig ..` из `bmatch-deployment`
 и `trivy image` для собранных образов (`docker compose images`).
 
