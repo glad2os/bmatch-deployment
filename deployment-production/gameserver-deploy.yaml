@@ -18,7 +18,6 @@ spec:
       - name: gameserver
         image: glad2os/bmatch-gameserver
         imagePullPolicy: Always
-        imagePullPolicy: Always
         ports:
         - containerPort: 8005
         - containerPort: 8004
