@@ -51,6 +51,13 @@ Node их можно запустить в образе стека: `docker comp
 в `postgres-backup.yaml` (PVC `postgres-backups`, хранение 7 дней). Восстановление:
 `gunzip -c <файл>.sql.gz | psql -h postgres-service -U "$POSTGRES_USER" bmatch`.
 
+Перед первым запуском создайте `deployment-dev/secrets.yaml` из примера — файл не отслеживается git:
+
+```sh
+cp deployment-dev/secrets.example.yaml deployment-dev/secrets.yaml
+skaffold dev --profile dev
+```
+
 ## Production
 
 `deployment-production/` повторяет dev-манифесты с отличиями для прода: `IS_PROD=true`, CORS только
