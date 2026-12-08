@@ -52,6 +52,8 @@ spec:
           value: redis-service.default.svc.cluster.local
         - name: RABBITMQ_HOST
           value: rabbitmq-service.default.svc.cluster.local
+        - name: CORS_ORIGINS
+          value: http://localhost:5173,http://127.0.0.1:5173
         - name: IS_PROD
           value: 'true'
         resources:
