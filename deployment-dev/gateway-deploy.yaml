@@ -60,6 +60,11 @@ spec:
             secretKeyRef:
               name: jwt-token-secret
               key: JWT_TOKEN
+        # Ingress pods change address, so trust their whole pod CIDR instead of single IPs.
+        # k3d/k3s uses 10.42.0.0/16 by default; check the cluster value with:
+        # kubectl get nodes -o jsonpath='{.items[0].spec.podCIDR}'
+        - name: TRUSTED_PROXIES
+          value: 10.42.0.0/16
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}

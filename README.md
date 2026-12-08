@@ -77,6 +77,13 @@ Ingress использует cookie-affinity: handshake Socket.IO должен �
 Клиент подключается сразу по `websocket` (`transports: ['websocket']`), поэтому sticky нужен прежде
 всего для первичного handshake и старых клиентов.
 
+Rate limit в gateway считает клиента по `X-Forwarded-For`, но доверяет заголовку только от
+`TRUSTED_PROXIES` — списка IP или CIDR через запятую. В манифестах туда записан pod CIDR кластера
+(k3d/k3s по умолчанию `10.42.0.0/16`), потому что адреса подов ingress меняются между рестартами.
+Проверить значение: `kubectl get nodes -o jsonpath='{.items[0].spec.podCIDR}'`. Без доверенного
+прокси все клиенты за ingress попали бы в один общий бакет. В Compose gateway доступен напрямую,
+поэтому `TRUSTED_PROXIES` там не задан.
+
 ```sh
 cp deployment-production/secrets.example.yaml deployment-production/secrets.yaml  # заполнить
 skaffold run --profile prod

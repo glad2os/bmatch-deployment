@@ -71,6 +71,11 @@ spec:
           value: smtp.bubblematch.io
         - name: SPRING_MAIL_PORT
           value: '587'
+        # Ingress pods change address, so trust their whole pod CIDR instead of single IPs.
+        # Verify the production cluster value with:
+        # kubectl get nodes -o jsonpath='{.items[0].spec.podCIDR}'
+        - name: TRUSTED_PROXIES
+          value: 10.42.0.0/16
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
