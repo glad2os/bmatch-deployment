@@ -56,6 +56,9 @@ cp deployment-dev/secrets.example.yaml deployment-dev/secrets.yaml
 skaffold dev --profile dev
 ```
 
+Метрики для Prometheus: gateway — `http://localhost:8002/actuator/prometheus`, gameserver —
+`http://localhost:8005/metrics`. Логи обоих сервисов — JSON в stdout.
+
 Проверка уязвимостей: `trivy fs --scanners vuln,secret,misconfig ..` из `bmatch-deployment`
 и `trivy image` для собранных образов (`docker compose images`).
 
