@@ -12,7 +12,8 @@ docker compose up --build
 ```
 
 `.env.example` содержит только локальные dev-значения. Не используйте их на публичном сервере.
-Порты опубликованы только на loopback-интерфейсе хоста.
+Порты опубликованы только на loopback-интерфейсе хоста. `CORS_ORIGINS` — список origin через
+запятую для gameserver; в проде по умолчанию `bubblematch.io`.
 
 - Frontend: http://localhost:5173
 - API: http://localhost:8002

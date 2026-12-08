@@ -72,6 +72,7 @@ services:
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       JWT_TOKEN: ${JWT_TOKEN}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports: ["127.0.0.1:8004:8004", "127.0.0.1:8005:8005"]
     depends_on:
       postgres: {condition: service_healthy}
