@@ -19,7 +19,7 @@ test('sign up, sign in, create a lobby with bots and open a bubble', async ({pag
     });
 
     await page.goto('/');
-    await expect(page.getByRole('button', {name: /start game/i})).toBeVisible();
+    await expect(page.locator('.start-game').first()).toBeVisible();
 
     await page.goto('/signup');
     await page.locator('input[name=username]').fill(username);
@@ -36,7 +36,7 @@ test('sign up, sign in, create a lobby with bots and open a bubble', async ({pag
     await expect(page.locator('.user-block .user')).toHaveCount(1);
 
     for (let count = 2; count <= 4; count++) {
-        await page.getByRole('button', {name: /add bot/i}).click();
+        await page.locator('.lobby-toolbox .button').filter({hasText: /add bot/i}).click();
         await expect(page.locator('.user-block .user')).toHaveCount(count);
     }
     // Reloading the shareable link also proves the lobby survives a reconnect. The server already
@@ -44,7 +44,7 @@ test('sign up, sign in, create a lobby with bots and open a bubble', async ({pag
     await page.reload();
     await expect(page.locator('.header')).toContainText('Lobby:');
     await expect(page.locator('.user-block .user')).toHaveCount(4);
-    await page.getByRole('button', {name: /start game/i}).click();
+    await page.locator('.lobby-toolbox .button').filter({hasText: /start game/i}).click();
     await page.waitForURL('**/game/**');
 
     await expect(page.locator('.game-container canvas')).toBeVisible();
