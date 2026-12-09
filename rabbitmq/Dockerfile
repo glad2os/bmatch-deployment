@@ -1,4 +1,4 @@
-FROM rabbitmq:3.12.14-management
+FROM rabbitmq:4.4.1-management
 # 3.12.14 is the last 3.12 image; pull in Ubuntu security fixes published since.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 COPY rabbitmq_delayed_message_exchange-3.12.0.ez /opt/rabbitmq/plugins/
