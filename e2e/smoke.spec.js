@@ -39,16 +39,10 @@ test('sign up, sign in, create a lobby with bots and open a bubble', async ({pag
         await page.getByRole('button', {name: /add bot/i}).click();
         await expect(page.locator('.user')).toHaveCount(count);
     }
-    // Reloading the shareable link also proves the lobby survives a reconnect. If the last bot
-    // update was missed by the page, add the missing seat and reload again.
-    for (let attempt = 0; attempt < 5; attempt++) {
-        await page.reload();
-        await expect(page.locator('.header')).toContainText('Lobby:');
-        const count = await page.locator('.user').count();
-        if (count >= 4) break;
-        await page.getByRole('button', {name: /add bot/i}).click();
-        await expect(page.locator('.user')).toHaveCount(count + 1);
-    }
+    // Reloading the shareable link also proves the lobby survives a reconnect. The server already
+    // has four seats; wait for the fresh player list instead of trusting a stale in-page update.
+    await page.reload();
+    await expect(page.locator('.header')).toContainText('Lobby:');
     await expect(page.locator('.user')).toHaveCount(4);
     await page.getByRole('button', {name: /start game/i}).click();
     await page.waitForURL('**/game/**');
