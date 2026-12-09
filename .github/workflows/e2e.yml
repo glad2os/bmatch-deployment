@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out this deployment repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: glad2os/bmatch-deployment
           # A PR/push to this repository tests its own commit; a reusable call tests master.
