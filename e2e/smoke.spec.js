@@ -30,7 +30,7 @@ test('sign up, sign in, create a lobby with bots and open a bubble', async ({pag
 
     await page.locator('input[name=email]').fill(email);
     await page.locator('input[name=password]').fill(password);
-    await page.getByRole('button', {name: /log in/i}).click();
+    await page.getByRole('button', {name: /sign in/i}).click();
     await page.waitForURL('**/create-lobby**');
     await expect(page.locator('.header')).toContainText('Lobby:');
     await expect(page.locator('.user')).toHaveCount(1);
