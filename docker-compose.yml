@@ -14,7 +14,7 @@ services:
       timeout: 3s
       retries: 20
   redis:
-    image: redis:7.4-alpine
+    image: redis:8.0-alpine
     command: ["redis-server", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
     ports: ["127.0.0.1:6379:6379"]
     healthcheck:
