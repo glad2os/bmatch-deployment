@@ -24,7 +24,7 @@ on:
       analytics_ref:
         description: bmatch-analytics ref
         required: false
-        default: master
+        default: main
   pull_request:
   push:
     branches: [master]
@@ -72,7 +72,7 @@ jobs:
           GATEWAY_REF: ${{ inputs.gateway_ref || 'master' }}
           GAMESERVER_REF: ${{ inputs.gameserver_ref || 'master' }}
           FRONTEND_REF: ${{ inputs.frontend_ref || 'master' }}
-          ANALYTICS_REF: ${{ inputs.analytics_ref || 'master' }}
+          ANALYTICS_REF: ${{ inputs.analytics_ref || 'main' }}
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
