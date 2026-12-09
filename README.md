@@ -27,6 +27,10 @@ Init-скриптов у Postgres больше нет, поэтому пусто
 Сбросить локальные данные целиком: `docker compose down -v`, затем `docker compose up --build`
 (**`-v` удаляет данные PostgreSQL**).
 
+Первый администратор: зарегистрируйте аккаунт, подтвердите email и задайте `BOOTSTRAP_ADMIN_EMAIL`
+в `.env` — gateway повысит его при следующем старте (неподтверждённый адрес только получит warning
+в логе). Дальше админка доступна на `/admin`.
+
 Smoke-тест (Node 22+, из `bmatch-gameserver`, при запущенном стеке):
 
 ```sh
@@ -58,6 +62,13 @@ Node их можно запустить в образе стека: `docker comp
 cp deployment-dev/secrets.example.yaml deployment-dev/secrets.yaml
 skaffold dev --profile dev
 ```
+
+## E2E
+
+`.github/workflows/e2e.yml` поднимает весь Compose-стек (плюс клонирует соседние репозитории),
+прогоняет `bmatch-gameserver/scripts/smoke.js` и Playwright-сценарий `e2e/smoke.spec.js` (регистрация,
+вход, лобби с ботами, ход). Запускается вручную, по расписанию и по `repository_dispatch` типа
+`e2e` — так PR из любого репозитория может вызвать проверку токеном с доступом к этому репозиторию.
 
 ## Утёкшие секреты
 

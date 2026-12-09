@@ -1,0 +1,126 @@
+name: E2E
+
+# Full-stack check: all five repositories, the Compose stack, the gameserver smoke script and one
+# Playwright path (sign up -> sign in -> lobby with bots -> move).
+#
+# - pull_request / push in this repository: deployment from the event, the other four from master.
+# - workflow_call from another repository: that repository from the PR branch, the rest from master.
+# - workflow_dispatch: every repository ref can be selected (used for cross-repository changes).
+on:
+  workflow_dispatch:
+    inputs:
+      gateway_ref:
+        description: bmatch-gateway ref
+        required: false
+        default: master
+      gameserver_ref:
+        description: bmatch-gameserver ref
+        required: false
+        default: master
+      frontend_ref:
+        description: bmatch-frontend ref
+        required: false
+        default: master
+      analytics_ref:
+        description: bmatch-analytics ref
+        required: false
+        default: main
+  pull_request:
+  push:
+    branches: [master]
+  repository_dispatch:
+    types: [e2e]
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_call:
+    inputs:
+      repo:
+        description: Repository whose branch changed (for example bmatch-gameserver)
+        required: false
+        type: string
+        default: ''
+      ref:
+        description: Branch/ref of that repository
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out this deployment repository
+        uses: actions/checkout@v4
+        with:
+          repository: glad2os/bmatch-deployment
+          # A PR/push to this repository tests its own commit; a reusable call tests master.
+          ref: ${{ github.event_name == 'workflow_call' && 'master' || github.sha }}
+          path: bmatch-deployment
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check out the sibling repositories
+        env:
+          TARGET_REPO: ${{ inputs.repo }}
+          TARGET_REF: ${{ inputs.ref }}
+          GATEWAY_REF: ${{ inputs.gateway_ref || 'master' }}
+          GAMESERVER_REF: ${{ inputs.gameserver_ref || 'master' }}
+          FRONTEND_REF: ${{ inputs.frontend_ref || 'master' }}
+          ANALYTICS_REF: ${{ inputs.analytics_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          for repo in bmatch-gateway bmatch-gameserver bmatch-frontend bmatch-analytics; do
+            case "$repo" in
+              bmatch-gateway) ref="$GATEWAY_REF" ;;
+              bmatch-gameserver) ref="$GAMESERVER_REF" ;;
+              bmatch-frontend) ref="$FRONTEND_REF" ;;
+              bmatch-analytics) ref="$ANALYTICS_REF" ;;
+            esac
+            if [ -n "$TARGET_REPO" ] && [ "$repo" = "$TARGET_REPO" ] && [ -n "$TARGET_REF" ]; then
+              ref="$TARGET_REF"
+            fi
+            git clone "https://github.com/glad2os/$repo.git" "$repo"
+            git -C "$repo" fetch --depth 1 origin "$ref"
+            git -C "$repo" checkout --detach FETCH_HEAD
+          done
+
+      - name: Start the stack
+        working-directory: bmatch-deployment
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+
+      - name: Gameserver smoke test
+        working-directory: bmatch-gameserver
+        run: |
+          npm ci
+          node scripts/smoke.js
+
+      - name: Playwright scenario
+        working-directory: bmatch-deployment/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Collect logs
+        if: failure()
+        working-directory: bmatch-deployment
+        run: docker compose logs --no-color > compose.log
+
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-diagnostics
+          path: |
+            bmatch-deployment/compose.log
+            bmatch-deployment/e2e/test-results
+            bmatch-deployment/e2e/playwright-report
